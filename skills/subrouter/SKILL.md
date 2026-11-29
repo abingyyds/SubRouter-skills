@@ -335,6 +335,14 @@ curl -s --max-redirs 0 "$BASE/api/provider/payouts" -H "$AUTH" -H "$AUTH_USER"  
 
 For the next earnings page, keep the filters and pass `next_cursor.before_created_at` and `next_cursor.before_id` as `before_created_at` and `before_id` when `has_more` is true. The list, filtered totals and per-model breakdown share `start_timestamp` and `end_timestamp` (Unix seconds), exact `model_name`, positive `caller_id`, and `earning_source` (`self` or `official`). Use the same explicit time window for comparisons. Log type, request identifiers and token name filter the list only. The breakdown returns settled amounts in quota units in `data.items` and `data.summary`, with `data.updated_at`. On `provider_model_earnings_range`, narrow the window to 31 days or less. Report query failures separately from successful empty results.
 
+### Provider guarantee account
+
+Use the provider console for guarantee deposits and refunds. The account supports both incremental top-ups and reductions through platform refund review. Do not submit payment or refund requests on the user's behalf.
+
+`GET /api/provider/guarantee` returns the current balance, frozen and refundable amounts, latest payment order, payment availability, and configured `gold_amount_usd` and `diamond_min_amount_usd`. The console's Gold and Diamond shortcuts use those returned settings. `POST /api/provider/guarantee/pay` accepts `{ "level": 2, "amount_usd": 2000, "chain": "tron", "token": "usdt" }`, where `amount_usd` is the target account balance. The response includes `target_amount_usd` and `payment_amount_usd`, the amount to add to the existing balance.
+
+To reduce the balance, the console submits `POST /api/provider/guarantee/refund` with `{ "chain": "tron", "token": "usdt", "address": "<wallet-address>", "target_amount_usd": 1000 }`. `target_amount_usd` is the balance to retain after the refund, and must be at least the frozen amount. The response's `data.refund.amount_usd` is the requested refund amount and `data.refund.target_amount_usd` is the retained balance. Omitting `target_amount_usd` preserves the legacy behavior of requesting all currently refundable funds. The request enters platform review; check `GET /api/provider/guarantee/refund/status` for its state.
+
 Withdrawing money (`POST /api/provider/payout`) is a funds operation: do NOT call it yourself — send the user to the provider console in their browser.
 
 Before submitting a provider application or changing anything that affects listings, prices, or money, state exactly what you are about to send and get the user's explicit confirmation. For bulk operations, show the full change list (model names, prices, statuses) first.
