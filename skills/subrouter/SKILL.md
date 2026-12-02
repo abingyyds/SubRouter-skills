@@ -355,14 +355,6 @@ Replacing the Key, its address, authentication or request settings, status-code 
 
 The console enables request-body passthrough by default when adding an official Key. The saved `pass_through_body_enabled` flag lives in the Key's `setting` JSON. If the upstream rejects an unknown field such as `enable_thinking` with HTTP 400, correct the client payload or choose a route that supports the field before retrying.
 
-### Contributing a shared Claude subscription
-
-Read `GET /api/shared-subscriptions/claude-pool-status` using the account management headers. The default `data.enabled=false` selects the existing Sub2 flow. When enabled, use the shared Claude OAuth endpoints below. The operator manages the inference key and upstream panel token separately in the root console.
-
-1. Start with `POST /api/shared-subscriptions/oauth/start`. Send `platform: "anthropic"`, an optional `name`, and a `proxy` containing `protocol` (`http` or `socks5`), `host`, `port`, and any required `username` and `password`. This creates a VM bound to the proxy. The user opens `data.auth_url` and signs in.
-2. Complete with `POST /api/shared-subscriptions/oauth/complete`, passing the returned `state` and the full `code` including any `#state` suffix. Reauthorization uses the existing local `account_id` in the start call. Keep that ID when a failed start returns it so retrying reuses the VM. Include a replacement proxy when the original binding is missing.
-3. Read the owner's accounts through `GET /api/shared-subscriptions/supplies`. For one account, `POST /api/shared-subscriptions/accounts/:id/refresh-usage` with `{}` returns quota windows and any available `billing.today`, `billing.window_5h` and `billing.window_7d` aggregates. Preserve missing fields. Each window can report requests, token counts and upstream USD cost. Contributor earnings come from `GET /api/shared-subscriptions/earnings`. A request without a verified serving VM remains pending ownership review, even when the VM has reported a cost.
-
 ## Running a distributor station (分站站长)
 
 A distributor (分销商) is a user who runs their own SubRouter-powered station. Station management lives under `/api/distributor/*` and uses the same `access_token` + `New-Api-User` pair as the account calls above; the account must already hold the distributor role. Becoming a distributor, and renewing or buying a discount for the station, is paid in the browser at `$BASE/console/distributor` — never call those endpoints (`/api/distributor/register/pay`, `/subscription/renew`, `/discount/buy`).
